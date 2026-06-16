@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Brännboll</title>
+<style>
+  :root {
+    --green-dark: #1e3d0a;
+    --green-mid: #3D6B20;
+    --sun: #F5C518;
+    --sun-dark: #D4A800;
+    --white: #FFFFFF;
+    --coal: #1A1A1A;
+    --gray: #6B7280;
+    --red: #C0392B;
+    --orange: #FF6B35;
+    --card: #152e07;
+    --card2: #0f2205;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--green-dark);
+    color: var(--white);
+    overscroll-behavior: none;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--card2);
+    padding: 14px 16px 0;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 2px solid var(--sun);
+  }
+  .header h1 {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--sun);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* ── TEAM NAME BAR ── */
+  .name-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 16px 10px;
+  }
+  .name-bar span { font-size: 11px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1px; }
+  .name-input {
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(255,255,255,0.25);
+    color: white;
+    font-size: 14px;
+    font-weight: 800;
+    text-align: center;
+    width: 80px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    outline: none;
+    padding-bottom: 2px;
+  }
+  .name-input::placeholder { color: rgba(255,255,255,0.25); }
+  .vs-sep { color: rgba(255,255,255,0.25); font-size: 12px; font-weight: 700; }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex;
+    background: var(--card2);
+  }
+  .tab {
+    flex: 1;
+    padding: 11px 6px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    cursor: pointer;
+    border: none;
+    background: none;
+    border-bottom: 3px solid transparent;
+    transition: all 0.15s;
+  }
+  .tab.active { color: var(--sun); border-bottom-color: var(--sun); }
+
+  /* ── SECTIONS ── */
+  .section { display: none; padding: 14px 12px 40px; }
+  .section.active { display: block; }
+
+  /* ── TIMER ── */
+  .timer-wrap {
+    background: var(--card2);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid rgba(245,197,24,0.2);
+  }
+  .timer-display {
+    font-size: 46px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -1px;
+    line-height: 1;
+    color: var(--white);
+    transition: color 0.3s;
+  }
+  .timer-display.warning { color: #FF9800; }
+  .timer-display.danger  { color: var(--red); }
+  .timer-display.done    { color: var(--gray); }
+  .timer-controls { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+  .timer-btn {
+    border: none;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 9px 16px;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    min-width: 80px;
+    text-align: center;
+  }
+  .timer-btn.start  { background: #4CAF50; color: white; }
+  .timer-btn.pause  { background: #FF9800; color: white; }
+  .timer-btn.reset  { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.6); font-size: 11px; padding: 7px 12px; }
+  .timer-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--gray); margin-bottom: 4px; }
+
+  /* ── HALF LAYOUT ── */
+  .role-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .role-card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 12px 10px 14px;
+    text-align: center;
+    border: 2px solid transparent;
+  }
+  .role-card.inne { border-color: var(--sun); }
+  .role-card.ute  { border-color: rgba(255,255,255,0.15); }
+
+  .role-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-bottom: 6px;
+  }
+  .role-badge.inne { background: rgba(245,197,24,0.18); color: var(--sun); }
+  .role-badge.ute  { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.5); }
+
+  .role-team-name {
+    font-size: 17px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+    color: white;
+  }
+  .role-score-num {
+    font-size: 56px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -2px;
+    line-height: 1.05;
+    margin-bottom: 10px;
+  }
+  .role-card.inne .role-score-num { color: var(--sun); }
+  .role-card.ute  .role-score-num { color: rgba(255,255,255,0.85); }
+
+  /* Point buttons */
+  .pt-btns { display: flex; flex-direction: column; gap: 6px; }
+  .pt-btn {
+    border: none;
+    border-radius: 9px;
+    font-weight: 800;
+    cursor: pointer;
+    padding: 0 6px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: transform 0.08s;
+    width: 100%;
+    gap: 4px;
+  }
+  .pt-btn:active { transform: scale(0.95); }
+  .pt-btn .btn-pts {
+    font-size: 18px;
+    font-weight: 900;
+    min-width: 28px;
+    text-align: left;
+  }
+  .pt-btn .btn-lbl {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    text-align: right;
+    line-height: 1.2;
+    flex: 1;
+  }
+  .btn-inne-1  { background: var(--sun); color: var(--coal); }
+  .btn-inne-6  { background: #4CAF50; color: white; }
+  .btn-ute-1b  { background: rgba(255,107,53,0.85); color: white; }
+  .btn-ute-1l  { background: rgba(100,149,237,0.85); color: white; }
+  .btn-ute-5   { background: var(--red); color: white; }
+  .btn-minus   { background: rgba(255,255,255,0.09); color: rgba(255,255,255,0.6); }
+
+  /* ── TOTAL SECTION ── */
+  .total-header {
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .total-header h2 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--gray);
+  }
+
+  .total-scoreboard {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+    background: var(--card2);
+    border-radius: 16px;
+    padding: 20px 12px;
+    margin-bottom: 16px;
+    border: 1px solid rgba(245,197,24,0.2);
+  }
+  .total-team { text-align: center; }
+  .total-team-name {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: rgba(255,255,255,0.55);
+    margin-bottom: 6px;
+  }
+  .total-score {
+    font-size: 72px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -3px;
+    line-height: 1;
+  }
+  .total-score.leading { color: var(--sun); }
+  .total-score.trailing { color: rgba(255,255,255,0.7); }
+  .total-score.tied { color: white; }
+  .total-vs {
+    font-size: 16px;
+    font-weight: 800;
+    color: rgba(255,255,255,0.25);
+  }
+  .total-winner-tag {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-top: 6px;
+    display: inline-block;
+  }
+  .tag-lead { background: rgba(245,197,24,0.15); color: var(--sun); }
+  .tag-trail { opacity: 0; }
+  .tag-tied  { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.4); }
+
+  /* Breakdown table */
+  .breakdown {
+    background: var(--card);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .bk-row {
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    align-items: center;
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .bk-row:last-child { border-bottom: none; }
+  .bk-row.header-row {
+    padding: 8px 14px;
+    background: var(--card2);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .bk-row.header-row span {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--gray);
+  }
+  .bk-val-a { text-align: left; font-weight: 800; color: white; }
+  .bk-val-b { text-align: right; font-weight: 800; color: white; }
+  .bk-label { text-align: center; color: rgba(255,255,255,0.45); font-size: 12px; }
+  .bk-row.total-row .bk-val-a,
+  .bk-row.total-row .bk-val-b { font-size: 18px; color: var(--sun); }
+  .bk-row.total-row .bk-label { color: rgba(255,255,255,0.6); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* Reset */
+  .reset-btn {
+    width: 100%;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.4);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+  .reset-btn:active { background: rgba(192,57,43,0.15); color: var(--red); border-color: var(--red); }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.72);
+    z-index: 999;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-sheet {
+    background: #152e07;
+    border-radius: 20px 20px 0 0;
+    padding: 24px 20px 44px;
+    width: 100%;
+    border-top: 2px solid var(--sun);
+    text-align: center;
+  }
+  .modal-sheet h3 { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
+  .modal-sheet p { font-size: 14px; color: rgba(255,255,255,0.55); margin-bottom: 20px; }
+  .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .modal-cancel  { background: rgba(255,255,255,0.1); border: none; color: white; font-size: 15px; font-weight: 700; padding: 14px; border-radius: 12px; cursor: pointer; }
+  .modal-confirm { background: var(--red); border: none; color: white; font-size: 15px; font-weight: 700; padding: 14px; border-radius: 12px; cursor: pointer; }
+
+  /* Timer ring pulse */
+  @keyframes pulse-red { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .timer-display.danger { animation: pulse-red 1s infinite; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════
+     HEADER
+════════════════════════════════ -->
+<div class="header">
+  <h1>⚾ Brännboll</h1>
+  <div class="name-bar">
+    <input class="name-input" id="name-a" value="LAG A" maxlength="8" oninput="syncNames()">
+    <span class="vs-sep">vs</span>
+    <input class="name-input" id="name-b" value="LAG B" maxlength="8" oninput="syncNames()">
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('h1', this)">Halvlek 1</button>
+    <button class="tab"        onclick="showTab('h2', this)">Halvlek 2</button>
+    <button class="tab"        onclick="showTab('tot', this)">Totalt</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     HALVLEK 1
+     Lag A = INNE, Lag B = UTE
+════════════════════════════════ -->
+<div id="h1" class="section active">
+
+  <!-- Timer -->
+  <div class="timer-wrap">
+    <div>
+      <div class="timer-label">Tid kvar</div>
+      <div class="timer-display" id="timer-h1">12:00</div>
+    </div>
+    <div class="timer-controls">
+      <button class="timer-btn start" id="timer-btn-h1" onclick="timerToggle('h1')">Start</button>
+      <button class="timer-btn reset" onclick="timerReset('h1')">Nollställ</button>
+    </div>
+  </div>
+
+  <!-- Score cards -->
+  <div class="role-row">
+    <!-- INNE: Lag A -->
+    <div class="role-card inne">
+      <div class="role-badge inne">Inne</div>
+      <div class="role-team-name" id="h1-inne-name">LAG A</div>
+      <div class="role-score-num" id="h1-inne-score">0</div>
+      <div class="pt-btns">
+        <button class="pt-btn btn-inne-1" onclick="add('h1','inne',1)">
+          <span class="btn-pts">+1</span><span class="btn-lbl">Inkommen spelare</span>
+        </button>
+        <button class="pt-btn btn-inne-6" onclick="add('h1','inne',6)">
+          <span class="btn-pts">+6</span><span class="btn-lbl">Varvning eget slag</span>
+        </button>
+        <button class="pt-btn btn-minus" onclick="add('h1','inne',-1)">
+          <span class="btn-pts">−1</span><span class="btn-lbl">Justera</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- UTE: Lag B -->
+    <div class="role-card ute">
+      <div class="role-badge ute">Ute</div>
+      <div class="role-team-name" id="h1-ute-name">LAG B</div>
+      <div class="role-score-num" id="h1-ute-score">0</div>
+      <div class="pt-btns">
+        <button class="pt-btn btn-ute-1b" onclick="add('h1','ute',1)">
+          <span class="btn-pts">+1</span><span class="btn-lbl">Bränning</span>
+        </button>
+        <button class="pt-btn btn-ute-1l" onclick="add('h1','ute_lyra',1)">
+          <span class="btn-pts">+1</span><span class="btn-lbl">Lyra</span>
+        </button>
+        <button class="pt-btn btn-ute-5" onclick="add('h1','ute',5)">
+          <span class="btn-pts">+5</span><span class="btn-lbl">Utbränning</span>
+        </button>
+        <button class="pt-btn btn-minus" onclick="add('h1','ute',-1)">
+          <span class="btn-pts">−1</span><span class="btn-lbl">Justera</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     HALVLEK 2
+     Lag A = UTE, Lag B = INNE
+════════════════════════════════ -->
+<div id="h2" class="section">
+
+  <div class="timer-wrap">
+    <div>
+      <div class="timer-label">Tid kvar</div>
+      <div class="timer-display" id="timer-h2">12:00</div>
+    </div>
+    <div class="timer-controls">
+      <button class="timer-btn start" id="timer-btn-h2" onclick="timerToggle('h2')">Start</button>
+      <button class="timer-btn reset" onclick="timerReset('h2')">Nollställ</button>
+    </div>
+  </div>
+
+  <div class="role-row">
+    <!-- UTE: Lag A -->
+    <div class="role-card ute">
+      <div class="role-badge ute">Ute</div>
+      <div class="role-team-name" id="h2-ute-name">LAG A</div>
+      <div class="role-score-num" id="h2-ute-score">0</div>
+      <div class="pt-btns">
+        <button class="pt-btn btn-ute-1b" onclick="add('h2','ute',1)">
+          <span class="btn-pts">+1</span><span class="btn-lbl">Bränning</span>
+        </button>
+        <button class="pt-btn btn-ute-1l" onclick="add('h2','ute_lyra',1)">
+          <span class="btn-pts">+1</span><span class="btn-lbl">Lyra</span>
+        </button>
+        <button class="pt-btn btn-ute-5" onclick="add('h2','ute',5)">
+          <span class="btn-pts">+5</span><span class="btn-lbl">Utbränning</span>
+        </button>
+        <button class="pt-btn btn-minus" onclick="add('h2','ute',-1)">
+          <span class="btn-pts">−1</span><span class="btn-lbl">Justera</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- INNE: Lag B -->
+    <div class="role-card inne">
+      <div class="role-badge inne">Inne</div>
+      <div class="role-team-name" id="h2-inne-name">LAG B</div>
+      <div class="role-score-num" id="h2-inne-score">0</div>
+      <div class="pt-btns">
+        <button class="pt-btn btn-inne-1" onclick="add('h2','inne',1)">
+          <span class="btn-pts">+1</span><span class="btn-lbl">Inkommen spelare</span>
+        </button>
+        <button class="pt-btn btn-inne-6" onclick="add('h2','inne',6)">
+          <span class="btn-pts">+6</span><span class="btn-lbl">Varvning eget slag</span>
+        </button>
+        <button class="pt-btn btn-minus" onclick="add('h2','inne',-1)">
+          <span class="btn-pts">−1</span><span class="btn-lbl">Justera</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     TOTALT
+════════════════════════════════ -->
+<div id="tot" class="section">
+
+  <div class="total-header">
+    <h2>Matchställning</h2>
+  </div>
+
+  <!-- Big score -->
+  <div class="total-scoreboard">
+    <div class="total-team">
+      <div class="total-team-name" id="tot-name-a">LAG A</div>
+      <div class="total-score" id="tot-score-a">0</div>
+      <div class="total-winner-tag" id="tot-tag-a"></div>
+    </div>
+    <div class="total-vs">–</div>
+    <div class="total-team">
+      <div class="total-team-name" id="tot-name-b">LAG B</div>
+      <div class="total-score" id="tot-score-b">0</div>
+      <div class="total-winner-tag" id="tot-tag-b"></div>
+    </div>
+  </div>
+
+  <!-- Breakdown -->
+  <div class="breakdown">
+    <div class="bk-row header-row">
+      <span id="bk-h-a">LAG A</span>
+      <span style="text-align:center;">Halvlek</span>
+      <span style="text-align:right;" id="bk-h-b">LAG B</span>
+    </div>
+    <!-- H1 -->
+    <div class="bk-row">
+      <span class="bk-val-a" id="bk-a-inne1">0</span>
+      <span class="bk-label">HL1 — inne</span>
+      <span class="bk-val-b" id="bk-b-ute1">0</span>
+    </div>
+    <div class="bk-row">
+      <span class="bk-val-a" id="bk-a-ute1">0</span>
+      <span class="bk-label">HL1 — ute</span>
+      <span class="bk-val-b" id="bk-b-inne1">0</span>
+    </div>
+    <!-- H2 -->
+    <div class="bk-row">
+      <span class="bk-val-a" id="bk-a-ute2">0</span>
+      <span class="bk-label">HL2 — ute</span>
+      <span class="bk-val-b" id="bk-b-inne2">0</span>
+    </div>
+    <div class="bk-row">
+      <span class="bk-val-a" id="bk-a-inne2">0</span>
+      <span class="bk-label">HL2 — inne</span>
+      <span class="bk-val-b" id="bk-b-ute2">0</span>
+    </div>
+    <!-- Total -->
+    <div class="bk-row total-row">
+      <span class="bk-val-a" id="bk-tot-a">0</span>
+      <span class="bk-label">Totalt</span>
+      <span class="bk-val-b" id="bk-tot-b">0</span>
+    </div>
+  </div>
+
+  <button class="reset-btn" onclick="openReset()">↺ Återställ hela matchen</button>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="reset-modal">
+  <div class="modal-sheet">
+    <h3>Återställ matchen?</h3>
+    <p>All poäng och tid nollställs. Kan inte ångras.</p>
+    <div class="modal-actions">
+      <button class="modal-cancel"  onclick="closeReset()">Avbryt</button>
+      <button class="modal-confirm" onclick="confirmReset()">Återställ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── STATE ── */
+const st = {
+  // h1: A=inne, B=ute
+  h1: { inne: 0, ute: 0, ute_lyra: 0 },
+  // h2: A=ute, B=inne
+  h2: { inne: 0, ute: 0, ute_lyra: 0 },
+};
+
+/* ── TIMERS ── */
+const TIMER_SEC = 12 * 60;
+const timers = {
+  h1: { remaining: TIMER_SEC, running: false, interval: null },
+  h2: { remaining: TIMER_SEC, running: false, interval: null },
+};
+
+function timerToggle(half) {
+  const t = timers[half];
+  if (t.running) {
+    clearInterval(t.interval);
+    t.running = false;
+    document.getElementById(`timer-btn-${half}`).textContent = 'Fortsätt';
+    document.getElementById(`timer-btn-${half}`).className = 'timer-btn start';
+  } else {
+    if (t.remaining <= 0) return;
+    t.running = true;
+    document.getElementById(`timer-btn-${half}`).textContent = 'Pausa';
+    document.getElementById(`timer-btn-${half}`).className = 'timer-btn pause';
+    t.interval = setInterval(() => {
+      t.remaining--;
+      renderTimer(half);
+      if (t.remaining <= 0) {
+        clearInterval(t.interval);
+        t.running = false;
+        document.getElementById(`timer-btn-${half}`).textContent = 'Klar';
+        document.getElementById(`timer-btn-${half}`).className = 'timer-btn reset';
+      }
+    }, 1000);
+  }
+  renderTimer(half);
+}
+
+function timerReset(half) {
+  const t = timers[half];
+  clearInterval(t.interval);
+  t.running = false;
+  t.remaining = TIMER_SEC;
+  document.getElementById(`timer-btn-${half}`).textContent = 'Start';
+  document.getElementById(`timer-btn-${half}`).className = 'timer-btn start';
+  renderTimer(half);
+}
+
+function renderTimer(half) {
+  const t = timers[half];
+  const m = Math.floor(t.remaining / 60);
+  const s = t.remaining % 60;
+  const el = document.getElementById(`timer-${half}`);
+  el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  el.className = 'timer-display';
+  if (t.remaining <= 0) el.classList.add('done');
+  else if (t.remaining <= 60) el.classList.add('danger');
+  else if (t.remaining <= 180) el.classList.add('warning');
+}
+
+/* ── SCORING ── */
+function add(half, role, delta) {
+  if (role === 'ute_lyra') {
+    st[half].ute_lyra = Math.max(0, st[half].ute_lyra + delta);
+  } else if (role === 'inne') {
+    st[half].inne = Math.max(0, st[half].inne + delta);
+  } else {
+    // ute: total ute = ute + ute_lyra, but minus only from ute pool
+    st[half].ute = Math.max(0, st[half].ute + delta);
+  }
+  render();
+}
+
+/* ── NAMES ── */
+function syncNames() {
+  const a = document.getElementById('name-a').value.toUpperCase() || 'LAG A';
+  const b = document.getElementById('name-b').value.toUpperCase() || 'LAG B';
+  document.getElementById('h1-inne-name').textContent = a;
+  document.getElementById('h1-ute-name').textContent  = b;
+  document.getElementById('h2-ute-name').textContent  = a;
+  document.getElementById('h2-inne-name').textContent = b;
+  document.getElementById('tot-name-a').textContent   = a;
+  document.getElementById('tot-name-b').textContent   = b;
+  document.getElementById('bk-h-a').textContent = a;
+  document.getElementById('bk-h-b').textContent = b;
+  renderTotal();
+}
+
+/* ── RENDER ── */
+function render() {
+  // H1: A inne, B ute
+  const h1InneA = st.h1.inne;
+  const h1UteB  = st.h1.ute + st.h1.ute_lyra;
+  document.getElementById('h1-inne-score').textContent = h1InneA;
+  document.getElementById('h1-ute-score').textContent  = h1UteB;
+
+  // H2: A ute, B inne
+  const h2UteA  = st.h2.ute + st.h2.ute_lyra;
+  const h2InneB = st.h2.inne;
+  document.getElementById('h2-ute-score').textContent  = h2UteA;
+  document.getElementById('h2-inne-score').textContent = h2InneB;
+
+  renderTotal();
+}
+
+function renderTotal() {
+  const a = document.getElementById('name-a').value.toUpperCase() || 'LAG A';
+  const b = document.getElementById('name-b').value.toUpperCase() || 'LAG B';
+
+  // H1: A inne, B ute
+  const a_inne1 = st.h1.inne;
+  const b_ute1  = st.h1.ute + st.h1.ute_lyra;
+  // H2: A ute, B inne
+  const a_ute2  = st.h2.ute + st.h2.ute_lyra;
+  const b_inne2 = st.h2.inne;
+
+  // In H1, A is inne → A gets inne points, B gets ute points from H1
+  // In H2, B is inne → B gets inne points, A gets ute points from H2
+  const totalA = a_inne1 + a_ute2;
+  const totalB = b_ute1  + b_inne2;
+
+  // Breakdown rows
+  document.getElementById('bk-a-inne1').textContent = a_inne1;
+  document.getElementById('bk-b-ute1').textContent  = b_ute1;
+  document.getElementById('bk-a-ute1').textContent  = '–'; // A was inne in H1, no ute points
+  document.getElementById('bk-b-inne1').textContent = '–'; // B was ute in H1
+  document.getElementById('bk-a-ute2').textContent  = a_ute2;
+  document.getElementById('bk-b-inne2').textContent = b_inne2;
+  document.getElementById('bk-a-inne2').textContent = '–'; // A was ute in H2
+  document.getElementById('bk-b-ute2').textContent  = '–'; // B was inne in H2
+
+  document.getElementById('bk-tot-a').textContent = totalA;
+  document.getElementById('bk-tot-b').textContent = totalB;
+
+  // Big score
+  const sa = document.getElementById('tot-score-a');
+  const sb = document.getElementById('tot-score-b');
+  const ta = document.getElementById('tot-tag-a');
+  const tb = document.getElementById('tot-tag-b');
+  sa.textContent = totalA;
+  sb.textContent = totalB;
+
+  sa.className = 'total-score';
+  sb.className = 'total-score';
+  ta.className = 'total-winner-tag';
+  tb.className = 'total-winner-tag';
+
+  if (totalA > totalB) {
+    sa.classList.add('leading'); sb.classList.add('trailing');
+    ta.textContent = '● Leder'; ta.classList.add('tag-lead');
+    tb.textContent = ''; tb.classList.add('tag-trail');
+  } else if (totalB > totalA) {
+    sb.classList.add('leading'); sa.classList.add('trailing');
+    tb.textContent = '● Leder'; tb.classList.add('tag-lead');
+    ta.textContent = ''; ta.classList.add('tag-trail');
+  } else {
+    sa.classList.add('tied'); sb.classList.add('tied');
+    ta.textContent = 'Lika'; ta.classList.add('tag-tied');
+    tb.textContent = 'Lika'; tb.classList.add('tag-tied');
+  }
+}
+
+/* ── TABS ── */
+function showTab(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'tot') renderTotal();
+}
+
+/* ── RESET ── */
+function openReset()  { document.getElementById('reset-modal').classList.add('open'); }
+function closeReset() { document.getElementById('reset-modal').classList.remove('open'); }
+function confirmReset() {
+  st.h1 = { inne: 0, ute: 0, ute_lyra: 0 };
+  st.h2 = { inne: 0, ute: 0, ute_lyra: 0 };
+  timerReset('h1'); timerReset('h2');
+  closeReset();
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
